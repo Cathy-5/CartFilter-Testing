@@ -1074,7 +1074,25 @@ img {
 .shopping-list-row input[type="checkbox"] { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; }
 .shopping-item-name { min-width: 0; }
 .shopping-item-name > span:first-child {
+  display: block;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shopping-item-category {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  margin-top: .3rem;
+  padding: .14rem .45rem;
+  overflow: hidden;
+  border: 1px solid #e9dece;
+  border-radius: .45rem;
+  background: #f7efe3;
+  color: #776c60;
+  font-size: .68rem;
+  font-weight: 600;
+  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

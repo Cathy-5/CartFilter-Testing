@@ -3560,7 +3560,7 @@ const CartFilter = () => {
                         {item.name}
                       </span>
                       {item.categoryKey && item.categoryKey !== 'other' && (
-                        <span className="block text-xs text-stone-500">
+                        <span className="shopping-item-category">
                           {translatedCategoryLabel(item.categoryKey)}
                         </span>
                       )}
