@@ -266,8 +266,8 @@ const TRANSLATIONS = {
     manualReviewReceipt: 'This receipt may need manual review.',
     shoppingList: 'Shopping list',
     shoppingListHint: 'Add what you plan to buy.',
-    weeklyBasics: 'Add common essentials',
-    proteinAndProduce: 'Add fresh foods',
+    householdEssentials: 'Add household essentials',
+    foodEssentials: 'Add food essentials',
     learnedSuggestions: 'Suggestions from your receipts',
     learnedSuggestionsHint: 'Suggestions appear after you save receipts with detected product lines.',
     addItem: 'Add',
@@ -348,7 +348,14 @@ const TRANSLATIONS = {
       mincedMeat: 'Minced meat',
       cucumber: 'Cucumber',
       tomatoes: 'Tomatoes',
-      spinach: 'Spinach'
+      spinach: 'Spinach',
+      shampoo: 'Shampoo',
+      hairWash: 'Hair wash',
+      detergent: 'Detergent',
+      toiletPaper: 'Toilet paper',
+      toothpaste: 'Toothpaste',
+      apples: 'Apples',
+      cheese: 'Cheese'
     }
   },
   sv: {
@@ -515,8 +522,8 @@ const TRANSLATIONS = {
     manualReviewReceipt: 'Kvittot kan behöva granskas manuellt.',
     shoppingList: 'Inkopslista',
     shoppingListHint: 'Lägg till det du planerar att köpa.',
-    weeklyBasics: 'Lagg till vanliga basvaror',
-    proteinAndProduce: 'Lagg till farska varor',
+    householdEssentials: 'Lagg till hushallsvaror',
+    foodEssentials: 'Lagg till matvaror',
     learnedSuggestions: 'Förslag från dina kvitton',
     learnedSuggestionsHint: 'Forslag visas nar du har sparat kvitton med identifierade varurader.',
     addItem: 'Lägg till',
@@ -597,7 +604,14 @@ const TRANSLATIONS = {
       mincedMeat: 'Kottfars',
       cucumber: 'Gurka',
       tomatoes: 'Tomater',
-      spinach: 'Spenat'
+      spinach: 'Spenat',
+      shampoo: 'Schampo',
+      hairWash: 'Hårtvätt',
+      detergent: 'Tvättmedel',
+      toiletPaper: 'Toalettpapper',
+      toothpaste: 'Tandkräm',
+      apples: 'Äpplen',
+      cheese: 'Ost'
     }
   }
 };
@@ -670,8 +684,14 @@ const REVIEW_CATEGORY_KEYS = [
   'other'
 ];
 const COMMON_LIST_TEMPLATES = {
-  weeklyBasics: ['milk', 'eggs', 'bread', 'rice', 'pasta', 'potatoes', 'onions', 'carrots', 'fruit'],
-  proteinAndProduce: ['chicken', 'tofu', 'mincedMeat', 'cucumber', 'tomatoes', 'spinach']
+  householdEssentials: {
+    categoryKey: 'household',
+    items: ['shampoo', 'hairWash', 'detergent', 'toiletPaper', 'toothpaste']
+  },
+  foodEssentials: {
+    categoryKey: 'other',
+    items: ['pasta', 'tofu', 'chicken', 'carrots', 'apples', 'milk', 'eggs', 'cheese']
+  }
 };
 const SHOPPING_ITEM_ALIASES = {
   milk: 'milk',
@@ -2309,8 +2329,10 @@ const CartFilter = () => {
 
   // Adds all products from a predefined shopping-list template.
   const addCommonTemplate = (templateKey) => {
+    const template = COMMON_LIST_TEMPLATES[templateKey];
     addShoppingItems(
-      COMMON_LIST_TEMPLATES[templateKey].map((itemKey) => t(`commonItems.${itemKey}`))
+      template.items.map((itemKey) => t(`commonItems.${itemKey}`)),
+      template.categoryKey
     );
   };
 
@@ -3418,13 +3440,13 @@ const CartFilter = () => {
             <div className="shopping-template-tools-body">
               <p>{language === 'sv' ? 'Använd en startlista eller spara din aktuella lista.' : 'Use a starter list or save your current list.'}</p>
               <div className="shopping-templates mt-2">
-                <button type="button" onClick={() => addCommonTemplate('weeklyBasics')}>
+                <button type="button" onClick={() => addCommonTemplate('householdEssentials')}>
                   <Plus aria-hidden="true" />
-                  {t('weeklyBasics')}
+                  {t('householdEssentials')}
                 </button>
-                <button type="button" onClick={() => addCommonTemplate('proteinAndProduce')}>
+                <button type="button" onClick={() => addCommonTemplate('foodEssentials')}>
                   <Plus aria-hidden="true" />
-                  {t('proteinAndProduce')}
+                  {t('foodEssentials')}
                 </button>
               </div>
               <form className="shopping-template-save mt-2" onSubmit={saveShoppingTemplate}>
