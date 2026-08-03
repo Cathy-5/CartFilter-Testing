@@ -40,7 +40,6 @@ const MAX_PDF_PAGES = 5;
 const MIN_RECEIPT_IMAGE_WIDTH = 650;
 const MIN_RECEIPT_IMAGE_HEIGHT = 800;
 const MIN_RECEIPT_IMAGE_PIXELS = 600000;
-const RECEIPT_SAVE_TIMEOUT_MS = 15000;
 const SUPPORTED_CURRENCIES = ['SEK', 'EUR', 'USD'];
 const RECEIPT_FILE_ACCEPT = [
   '.jpg',
@@ -1553,7 +1552,6 @@ const CartFilter = () => {
   const [weeklyShoppingDayLimit, setWeeklyShoppingDayLimit] = useState(3);
   const [weeklyShoppingDayOwner, setWeeklyShoppingDayOwner] = useState('');
   const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [settingsOwner, setSettingsOwner] = useState('');
   const [preferredName, setPreferredName] = useState('');
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [nameEditorOpen, setNameEditorOpen] = useState(false);
@@ -1619,7 +1617,6 @@ const CartFilter = () => {
       setShoppingStore('');
       setShoppingListOwner('');
       setSettingsLoaded(false);
-      setSettingsOwner('');
       setPreferredName('');
       setAccountMenuOpen(false);
       setNameEditorOpen(false);
@@ -1670,7 +1667,6 @@ const CartFilter = () => {
     } catch (error) {
       console.error('Failed to restore local CartFilter data', error);
     }
-    setSettingsOwner(LOCAL_USER.uid);
     setSettingsLoaded(true);
     setShoppingListOwner(LOCAL_USER.uid);
     setWeeklyBudgetOwner(LOCAL_USER.uid);
