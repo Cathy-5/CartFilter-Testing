@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import CartFilter, {
   getCategoryRankColor,
+  getReceiptLineItems,
+  getReceiptProductPrice,
   getReceiptFileKind,
   getShoppingDaysStatus,
   getWeeklyBudgetStatus,
@@ -139,4 +141,16 @@ test('rejects whitespace-only shopping items', () => {
 
 test('does not create an invalid total from unrelated receipt text', () => {
   expect(parseReceiptText('hello this is not a grocery receipt')).toBeNull();
+});
+
+test('retrieves prices from legacy receipt items and falls back from zero unit prices', () => {
+  const receipt = {
+    currency: 'SEK',
+    items: [{ name: 'Milk', key: 'dairy', amount: '24,90' }]
+  };
+  const lines = getReceiptLineItems(receipt);
+
+  expect(lines).toHaveLength(1);
+  expect(lines[0].type).toBe('product');
+  expect(getReceiptProductPrice({ unitPrice: '0', amount: '24,90' }, 'SEK')).toBe(24.9);
 });

@@ -1148,6 +1148,24 @@ const prepareReceiptFile = async (file) => {
 // Rounds monetary values to two decimal places.
 const roundMoney = (value) => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 
+// Returns receipt lines in one compatible shape, including older saved receipts.
+const getReceiptLineItems = (receipt) => (
+  Array.isArray(receipt.lineItems) && receipt.lineItems.length > 0
+    ? receipt.lineItems
+    : (receipt.items || []).map((item) => ({
+      ...item,
+      type: item.type || (item.key === 'discount' ? 'discount' : 'product')
+    }))
+);
+
+// Chooses a valid product price, preferring unit price over line total.
+const getReceiptProductPrice = (item, currency) => {
+  const unitPrice = sanitizeNumber(item.unitPrice);
+  const lineTotal = sanitizeNumber(item.amount);
+  const amount = unitPrice > 0 ? unitPrice : lineTotal;
+  return normalizeToSek(amount, currency);
+};
+
 // Creates a stable receipt ID used to prevent duplicate saves.
 const createReceiptFingerprint = (receipt) => {
   const itemIdentity = (receipt.lineItems?.length ? receipt.lineItems : receipt.items || [])
@@ -1952,11 +1970,11 @@ const CartFilter = () => {
       const store = String(receipt.merchant || '').trim();
       const storeKey = normalizeProductKey(store);
       const timestamp = new Date(`${receipt.date || ''}T00:00:00`).getTime() || 0;
-      (receipt.lineItems || [])
-        .filter((item) => item.type === 'product' && Number(item.amount) > 0)
+      getReceiptLineItems(receipt)
+        .filter((item) => item.type === 'product' && sanitizeNumber(item.amount) > 0)
         .forEach((item) => {
           const productKey = normalizeShoppingIdentity(item.name);
-          const priceSek = normalizeToSek(item.unitPrice || item.amount, receipt.currency);
+          const priceSek = getReceiptProductPrice(item, receipt.currency);
           if (!productKey || priceSek <= 0) return;
           const observations = history.get(productKey) || [];
           observations.push({ priceSek, store, storeKey, timestamp });
@@ -2004,8 +2022,8 @@ const CartFilter = () => {
 
     receipts.forEach((receipt) => {
       if (shoppingStore && normalizeProductKey(receipt.merchant) !== shoppingStore) return;
-      (receipt.lineItems || [])
-        .filter((item) => item.type === 'product' && item.amount > 0)
+      getReceiptLineItems(receipt)
+        .filter((item) => item.type === 'product' && sanitizeNumber(item.amount) > 0)
         .forEach((item) => {
           const normalizedName = normalizeForMatching(item.name)
             .replace(/\b\d+\s*(g|kg|ml|l|st|p)\b/g, '')
@@ -2018,10 +2036,8 @@ const CartFilter = () => {
             name: current?.name || item.name,
             count: (current?.count || 0) + 1,
             categoryKey: current?.categoryKey || item.categoryKey,
-            estimatedPriceSek: current?.estimatedPriceSek || normalizeToSek(
-              item.unitPrice || item.amount,
-              receipt.currency
-            )
+            estimatedPriceSek: current?.estimatedPriceSek
+              || getReceiptProductPrice(item, receipt.currency)
           });
         });
     });
@@ -4467,4 +4483,4 @@ const CartFilter = () => {
 };
 
 export default CartFilter;
-export { parseReceiptText };
+export { getReceiptLineItems, getReceiptProductPrice, parseReceiptText };
